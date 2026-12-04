@@ -28,7 +28,7 @@ function ial_register_cpts()
         'menu_position' => 25,
         'menu_icon' => 'dashicons-archive',
         'supports' => array('title', 'custom-fields'),
-        'show_in_rest' => true,
+        'show_in_rest' => false,
         'description' => __('Defines the products that can be registered by users.', 'ial-reg'),
     );
 
@@ -50,7 +50,7 @@ function ial_register_cpts()
         'show_ui' => true,
         'show_in_menu' => 'edit.php?post_type=ial_product',
         'supports' => array('title', 'custom-fields'),
-        'show_in_rest' => true,
+        'show_in_rest' => false,
         'description' => __('Represents a batch of manufactured products.', 'ial-reg'),
     );
 
@@ -72,7 +72,7 @@ function ial_register_cpts()
         'show_ui' => true,
         'show_in_menu' => 'edit.php?post_type=ial_product',
         'supports' => array('title', 'custom-fields'),
-        'show_in_rest' => true,
+        'show_in_rest' => false,
         'description' => __('Individual serial numbers for product registration.', 'ial-reg'),
     );
 

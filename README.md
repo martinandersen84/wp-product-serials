@@ -5,7 +5,7 @@ Manages custom post types (Products, Productions, Serials, Campaigns), a fronten
 | | |
 |---|---|
 | **Slug** | `wp-product-serials` |
-| **Version** | 3.8.1 |
+| **Version** | 3.8.2 |
 | **Author** | IDEAA Lab \| Michael Di Desidero |
 | **Requires WP** | 5.8+ |
 | **Requires PHP** | 7.4+ |
@@ -87,6 +87,9 @@ Updates are delivered straight from this GitHub repository through the bundled [
 
 ## Changelog
 
+### 3.8.2
+- **Security:** the Products, Productions and Serials post types are no longer exposed in the REST API (`show_in_rest` off). Published serials were listable and searchable anonymously at `/wp-json/wp/v2/ial_serial`, which let anyone harvest serial numbers and register units they do not own. Nothing in the plugin used those routes, and the types have no block editor.
+- **Security:** the registration rate limit no longer trusts the first `X-Forwarded-For` value, which the client controls and which let an attacker rotate it for unlimited attempts (or lock out someone else's IP). It now uses `CF-Connecting-IP` when present, otherwise `REMOTE_ADDR`.
 ### 3.8.1
 - The unbind flow gets the same treatment as registration in 3.7.1: its listeners (AcyMailing unsubscribe, role removal) now run **after the response has been sent**, so the customer is no longer staring at the modal while an external mailing-list call finishes. The serial is released before the answer goes out, and the loyalty level is recalculated inline. New filter `ial_defer_unbind_side_effects`.
 - Unbinding now **moves the registration data into the notes and clears it**. The audit line gains a second line — `Registro anterior: Nombre: … | Fecha de compra: … | Vendedor: …` — listing only the fields that had a value, and `u_name`, `purchase` and `seller` are deleted along with `uid` and `a_uid`. Notes are internal, so the trail of who a unit came from stays where it is useful (telling a second-hand sale apart from a return) while the serial itself looks untouched to whoever registers it next.

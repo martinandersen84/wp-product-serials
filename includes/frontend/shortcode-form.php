@@ -4,18 +4,19 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-// Get the real client IP address, accounting for proxies and load balancers.
+// Get the client IP address used for rate limiting.
+// The first X-Forwarded-For value is whatever the client sent (Cloudflare and
+// LiteSpeed append the real address after it), so it must not be trusted.
+// CF-Connecting-IP is overwritten by Cloudflare on every request it proxies.
 function ial_get_client_ip() {
-    $ip = $_SERVER['REMOTE_ADDR'];
-
-    if ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-        $ips = explode( ',', $_SERVER['HTTP_X_FORWARDED_FOR'] );
-        $forwarded_ip = trim( reset( $ips ) );
-        if ( filter_var( $forwarded_ip, FILTER_VALIDATE_IP ) ) {
-            return $forwarded_ip;
+    if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
+        $cf_ip = trim( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
+        if ( filter_var( $cf_ip, FILTER_VALIDATE_IP ) ) {
+            return $cf_ip;
         }
     }
 
+    $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? $_SERVER['REMOTE_ADDR'] : '';
     return filter_var( $ip, FILTER_VALIDATE_IP );
 }
 
