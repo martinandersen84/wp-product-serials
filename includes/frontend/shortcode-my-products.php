@@ -179,7 +179,7 @@ function ial_my_registered_products_shortcode()
                 <span class="ial-modal-label">
                     <?php esc_html_e('Motivo', 'ial-reg'); ?> <span class="ial-required">*</span>
                 </span>
-                <textarea class="ial-modal-motivo" rows="3" required></textarea>
+                <textarea class="ial-modal-motivo" rows="3" maxlength="500" required></textarea>
                 <span class="ial-modal-hint"><?php esc_html_e('Ej.: vendido de segunda mano, regalo, etc.', 'ial-reg'); ?></span>
             </label>
             <p class="ial-modal-error" hidden></p>

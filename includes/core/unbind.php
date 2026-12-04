@@ -5,15 +5,20 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Does the user still have a registered (uid set) serial of any product
- * OTHER than $exclude_product_id whose `assign_roles` contains $role_key?
+ * Does the user still have a registered (uid set) serial of a product whose
+ * `assign_roles` contains $role_key?
+ *
+ * Called once the unbound serial has lost its uid, so every unit the user still
+ * holds counts — other units of the same product included. Until 3.9.0 the
+ * unbinding product was left out, which took the role away from a customer
+ * who still had a second unit of it. $exclude_product_id is kept for
+ * compatibility and no longer used.
  */
-function ial_user_other_products_with_role($user_id, $role_key, $exclude_product_id)
+function ial_user_other_products_with_role($user_id, $role_key, $exclude_product_id = 0)
 {
     global $wpdb;
-    $user_id            = (int) $user_id;
-    $exclude_product_id = (int) $exclude_product_id;
-    $role_key           = sanitize_key($role_key);
+    $user_id  = (int) $user_id;
+    $role_key = sanitize_key($role_key);
     if (!$user_id || !$role_key) {
         return false;
     }
@@ -25,10 +30,8 @@ function ial_user_other_products_with_role($user_id, $role_key, $exclude_product
            JOIN {$wpdb->postmeta} sm_prod ON sm_prod.post_id = s.ID AND sm_prod.meta_key = 'production'
            JOIN {$wpdb->postmeta} pm_prod ON pm_prod.post_id = sm_prod.meta_value AND pm_prod.meta_key = 'product'
           WHERE s.post_type   = 'ial_serial'
-            AND s.post_status = 'publish'
-            AND pm_prod.meta_value <> %d",
-        $user_id,
-        $exclude_product_id
+            AND s.post_status = 'publish'",
+        $user_id
     ));
 
     foreach ((array) $product_ids as $pid) {
@@ -41,15 +44,18 @@ function ial_user_other_products_with_role($user_id, $role_key, $exclude_product
 }
 
 /**
- * Does the user still have a registered serial of any product OTHER than
- * $exclude_product_id whose `acymailing_list_id` equals $list_id?
+ * Does the user still have a registered serial of a product whose
+ * `acymailing_list_id` equals $list_id?
+ *
+ * Same as above: the unbound serial has no uid any more, so other units of the
+ * same product count. $exclude_product_id is kept for compatibility and no
+ * longer used.
  */
-function ial_user_other_products_with_acym_list($user_id, $list_id, $exclude_product_id)
+function ial_user_other_products_with_acym_list($user_id, $list_id, $exclude_product_id = 0)
 {
     global $wpdb;
-    $user_id            = (int) $user_id;
-    $exclude_product_id = (int) $exclude_product_id;
-    $list_id            = (string) $list_id;
+    $user_id = (int) $user_id;
+    $list_id = (string) $list_id;
     if (!$user_id || $list_id === '') {
         return false;
     }
@@ -63,10 +69,8 @@ function ial_user_other_products_with_acym_list($user_id, $list_id, $exclude_pro
            JOIN {$wpdb->postmeta} pm_acym  ON pm_acym.post_id  = pm_prod.meta_value AND pm_acym.meta_key = 'acymailing_list_id'
           WHERE s.post_type   = 'ial_serial'
             AND s.post_status = 'publish'
-            AND pm_prod.meta_value <> %d
             AND pm_acym.meta_value = %s",
         $user_id,
-        $exclude_product_id,
         $list_id
     ));
 
@@ -89,6 +93,8 @@ function ial_unbind_serial($serial_id, $user_id, $motivo)
     $serial_id = (int) $serial_id;
     $user_id   = (int) $user_id;
     $motivo    = trim(wp_strip_all_tags((string) $motivo));
+    // Free text that goes into the notes: bounded.
+    $motivo    = trim(mb_substr($motivo, 0, 500));
 
     $result = array('ok' => false, 'message' => '');
 
@@ -160,6 +166,14 @@ function ial_unbind_serial($serial_id, $user_id, $motivo)
     delete_post_meta($serial_id, 'purchase');
     delete_post_meta($serial_id, 'seller');
     update_post_meta($serial_id, 'notes', $new_notes);
+
+    // "Already sent" campaign flags were about the previous owner: without
+    // them the next one gets the campaigns too.
+    foreach (array_keys((array) get_post_meta($serial_id)) as $meta_key) {
+        if (strpos((string) $meta_key, '_ial_sent_campaign_') === 0) {
+            delete_post_meta($serial_id, $meta_key);
+        }
+    }
 
     // Cheap, and the customer may look at their discount on the next page.
     if (function_exists('ial_loyalty_refresh_user')) {

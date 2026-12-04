@@ -192,7 +192,9 @@ function ial_render_product_metabox($post)
             <th><label for="ial_assign_roles"><?php esc_html_e('Roles to assign on registration', 'ial-reg'); ?></label></th>
             <td>
                 <?php
-                $available_roles = wp_roles()->get_names();
+                // Roles that open the back office are never assigned, so they are not offered.
+                $role_names      = wp_roles()->get_names();
+                $available_roles = array_intersect_key($role_names, array_flip(ial_filter_assignable_roles(array_keys($role_names))));
                 if (empty($available_roles)) {
                     echo '<p class="description">' . esc_html__('No roles available.', 'ial-reg') . '</p>';
                 } else {
@@ -215,6 +217,7 @@ function ial_render_product_metabox($post)
                 ?>
                 <p class="description">
                     <?php esc_html_e('When a user registers a serial of this product, the selected role(s) will be added to their account (additive — existing roles are kept).', 'ial-reg'); ?>
+                    <?php esc_html_e('Roles with access to the dashboard (editor, shop manager, administrator…) are not offered and are never assigned.', 'ial-reg'); ?>
                 </p>
                 <p class="description" style="color:#b32d2e;">
                     <strong><?php esc_html_e('Note:', 'ial-reg'); ?></strong>
@@ -476,6 +479,8 @@ function ial_save_plugin_meta_data($post_id)
     // Check if valid save
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE)
         return;
+    if (!current_user_can('edit_post', $post_id))
+        return;
 
     // 1. Save Product
     if (isset($_POST['ial_product_nonce']) && wp_verify_nonce($_POST['ial_product_nonce'], 'ial_save_product_meta')) {
@@ -502,13 +507,12 @@ function ial_save_plugin_meta_data($post_id)
         if (isset($_POST['product_image']))
             update_post_meta($post_id, 'product_image', sanitize_text_field($_POST['product_image']));
 
-        // Roles to assign on registration. Filter against currently registered roles.
+        // Roles to assign on registration: existing roles without back-office
+        // capabilities only, whatever was submitted.
         $submitted_roles = isset($_POST['assign_roles']) && is_array($_POST['assign_roles'])
-            ? array_map('sanitize_key', $_POST['assign_roles'])
+            ? wp_unslash($_POST['assign_roles'])
             : array();
-        $valid_role_keys = array_keys(wp_roles()->get_names());
-        $clean_roles = array_values(array_unique(array_intersect($submitted_roles, $valid_role_keys)));
-        update_post_meta($post_id, 'assign_roles', $clean_roles);
+        update_post_meta($post_id, 'assign_roles', ial_filter_assignable_roles($submitted_roles));
     }
 
     // 2. Save Production

@@ -5,7 +5,7 @@ Manages custom post types (Products, Productions, Serials, Campaigns), a fronten
 | | |
 |---|---|
 | **Slug** | `wp-product-serials` |
-| **Version** | 3.8.2 |
+| **Version** | 3.9.0 |
 | **Author** | IDEAA Lab \| Michael Di Desidero |
 | **Requires WP** | 5.8+ |
 | **Requires PHP** | 7.4+ |
@@ -61,7 +61,7 @@ Manages custom post types (Products, Productions, Serials, Campaigns), a fronten
 
 1. Clone or upload this plugin to `wp-content/plugins/wp-product-serials/`:
    ```bash
-   git clone https://github.com/ideaalab/wp-product-serials.git wp-content/plugins/wp-product-serials
+   git clone https://github.com/martinandersen84/wp-product-serials.git wp-content/plugins/wp-product-serials
    ```
    Or download a release ZIP and upload it via **Plugins → Add New → Upload Plugin**.
 2. Activate the plugin in **Plugins**.
@@ -86,6 +86,18 @@ Updates are delivered straight from this GitHub repository through the bundled [
 4. The `Release Plugin ZIP` workflow builds `wp-product-serials-vX.Y.Z.zip` and attaches it to the GitHub Release.
 
 ## Changelog
+
+### 3.9.0
+- **Security:** the Products, Productions, Serials and Email Campaigns post types no longer inherit the `post` capabilities. Every capability now maps to `manage_woocommerce`, so only administrators and shop managers see or edit them. Before, anyone with `edit_posts` (contributor, author, editor) could create a product that assigns `administrator`, publish serials for it with the batch tool and register one to get the role.
+- **Security:** a product can no longer hand out a role with back-office capabilities (`edit_posts`, `manage_options`, `manage_woocommerce`, `edit_shop_orders`, `edit_users`, `promote_users`, `list_users`, `delete_users`, `create_users`, `install_plugins`, `activate_plugins`, `edit_theme_options`, `unfiltered_html`). Such roles are dropped when the product is saved (metabox and Quick Edit), skipped when a serial is registered and when roles are applied retroactively, left out of the role pickers, and never removed on unbind either. Not even a shop manager can make someone an administrator or a shop manager through a product.
+- **Security:** batch serial creation, the retroactive role button and both campaign AJAX endpoints (sending, and the recipients log, which only checked the nonce) now require `manage_woocommerce`. The plugin's metabox saves check `edit_post`.
+- Fix: unbinding one unit of a product removed its roles and its AcyMailing subscription even when the customer still had another unit of the same product registered. The check left the whole product out; since the released serial has already lost its `uid` by then, it now counts every unit the customer still holds.
+- Fix: unbinding only takes back roles **this plugin added**. Registration and the retroactive button record them in the user meta `_ial_reg_added_roles`, and a role the customer already had — from a role changer on purchase, from an admin — is left alone. Users from before 3.9.0 have no record yet and keep the old behaviour, so nothing they got from a registration is left behind; the first time a record is written for them it is seeded with the roles they hold that are configured on products they had already registered.
+- Fix: releasing a serial now clears its `_ial_sent_campaign_{id}` flags, so whoever registers the unit next receives the campaigns too.
+- The unbind reason is capped at 500 characters (server-side, and `maxlength` on the field).
+- New: **personal data exporter and eraser** (*Tools → Export / Erase Personal Data*). The export lists the customer's serials with product, name, purchase date and seller, plus the unbind audit blocks in the notes that are about them. Erasing replaces name, purchase date and seller with `[deleted]` and anonymises those audit blocks (the date and account ID stay) and any other mention of the email in the notes. Serials are never deleted, and registered ones stay linked to the account so nobody else can register them; the eraser says so in its report.
+- Chart.js is loaded from a pinned jsDelivr URL (`chart.js@4.6.2`). The unversioned URL served whatever was latest — the `?ver=3.9.1` was ignored — and 4.6.2 is what it resolved to.
+- The auto-updater now points at `github.com/martinandersen84/wp-product-serials`.
 
 ### 3.8.2
 - **Security:** the Products, Productions and Serials post types are no longer exposed in the REST API (`show_in_rest` off). Published serials were listable and searchable anonymously at `/wp-json/wp/v2/ial_serial`, which let anyone harvest serial numbers and register units they do not own. Nothing in the plugin used those routes, and the types have no block editor.

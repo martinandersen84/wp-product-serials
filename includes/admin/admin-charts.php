@@ -13,8 +13,9 @@ function ial_load_chart_assets($hook)
     if ('edit.php' !== $hook || 'ial_serial' !== $screen->post_type)
         return;
 
-    // Load Chart.js from CDN
-    wp_enqueue_script('chart-js', 'https://cdn.jsdelivr.net/npm/chart.js', array(), '3.9.1', true);
+    // Load Chart.js from CDN, pinned. The bare /npm/chart.js URL served whatever
+    // was latest (the ?ver was ignored); 4.6.2 is what that resolved to.
+    wp_enqueue_script('chart-js', 'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js', array(), '4.6.2', true);
 
     // Load local admin charts script
     wp_enqueue_script('ial-admin-charts', plugin_dir_url(__FILE__) . '../../assets/js/admin-charts.js', array('chart-js', 'jquery'), '1.7.0', true);

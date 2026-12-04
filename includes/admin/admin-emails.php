@@ -147,6 +147,8 @@ function ial_save_campaign_meta_data($post_id)
         return;
     if (!isset($_POST['ial_campaign_nonce']) || !wp_verify_nonce($_POST['ial_campaign_nonce'], 'ial_save_campaign_meta'))
         return;
+    if (!current_user_can('edit_post', $post_id))
+        return;
 
     if (isset($_POST['target_type']))
         update_post_meta($post_id, 'target_type', sanitize_text_field($_POST['target_type']));
@@ -350,6 +352,11 @@ function ial_fetch_campaign_recipients_ajax()
 {
     check_ajax_referer('ial_send_campaign_nonce', 'nonce');
 
+    // Lists customers' names: same bar as sending.
+    if (!current_user_can('manage_woocommerce')) {
+        wp_send_json_error(array('message' => __('Unauthorized.', 'ial-reg')));
+    }
+
     $campaign_id = isset($_POST['campaign_id']) ? absint($_POST['campaign_id']) : 0;
     if (!$campaign_id)
         wp_send_json_error(array('message' => 'Invalid ID'));
@@ -425,7 +432,8 @@ function ial_process_email_campaign_ajax()
 {
     check_ajax_referer('ial_send_campaign_nonce', 'nonce');
 
-    if (!current_user_can('edit_posts')) {
+    // Mails every registered customer: shop managers and admins only.
+    if (!current_user_can('manage_woocommerce')) {
         wp_send_json_error(array('message' => __('Unauthorized.', 'ial-reg')));
     }
 

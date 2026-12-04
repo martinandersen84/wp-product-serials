@@ -4,6 +4,34 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+/**
+ * Capabilities for the plugin's post types: every primitive one maps to
+ * `manage_woocommerce`, so only administrators and shop managers manage them.
+ *
+ * With the default `post` capabilities anyone with `edit_posts` (contributor,
+ * author, editor) could create a product that hands out a role and publish
+ * serials for it. The meta caps (edit_post, delete_post, read_post) go through
+ * map_meta_cap() and resolve to the entries below.
+ */
+function ial_cpt_capabilities()
+{
+    $cap = 'manage_woocommerce';
+
+    return array(
+        'edit_posts'             => $cap,
+        'edit_others_posts'      => $cap,
+        'edit_private_posts'     => $cap,
+        'edit_published_posts'   => $cap,
+        'publish_posts'          => $cap,
+        'read_private_posts'     => $cap,
+        'delete_posts'           => $cap,
+        'delete_private_posts'   => $cap,
+        'delete_published_posts' => $cap,
+        'delete_others_posts'    => $cap,
+        'create_posts'           => $cap,
+    );
+}
+
 // Register all custom post types for the plugin.
 function ial_register_cpts()
 {
@@ -29,6 +57,8 @@ function ial_register_cpts()
         'menu_icon' => 'dashicons-archive',
         'supports' => array('title', 'custom-fields'),
         'show_in_rest' => false,
+        'capabilities' => ial_cpt_capabilities(),
+        'map_meta_cap' => true,
         'description' => __('Defines the products that can be registered by users.', 'ial-reg'),
     );
 
@@ -51,6 +81,8 @@ function ial_register_cpts()
         'show_in_menu' => 'edit.php?post_type=ial_product',
         'supports' => array('title', 'custom-fields'),
         'show_in_rest' => false,
+        'capabilities' => ial_cpt_capabilities(),
+        'map_meta_cap' => true,
         'description' => __('Represents a batch of manufactured products.', 'ial-reg'),
     );
 
@@ -73,6 +105,8 @@ function ial_register_cpts()
         'show_in_menu' => 'edit.php?post_type=ial_product',
         'supports' => array('title', 'custom-fields'),
         'show_in_rest' => false,
+        'capabilities' => ial_cpt_capabilities(),
+        'map_meta_cap' => true,
         'description' => __('Individual serial numbers for product registration.', 'ial-reg'),
     );
 
@@ -95,6 +129,8 @@ function ial_register_cpts()
         'show_in_menu' => 'edit.php?post_type=ial_product',
         'supports' => array('title'),
         'show_in_rest' => false,
+        'capabilities' => ial_cpt_capabilities(),
+        'map_meta_cap' => true,
         'description' => __('Manage mass email campaigns for registered users.', 'ial-reg'),
     );
 

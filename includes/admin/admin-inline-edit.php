@@ -21,6 +21,8 @@ function ial_render_product_quick_edit_box($column_name, $post_type)
 
     $acym_options = ial_inline_edit_acym_options();
     $roles        = wp_roles()->get_names();
+    // Roles that open the back office are never assigned, so they are not offered.
+    $roles        = array_intersect_key($roles, array_flip(ial_filter_assignable_roles(array_keys($roles))));
     ?>
     <fieldset class="inline-edit-col-right inline-edit-ial-product">
         <div class="inline-edit-col">
@@ -148,12 +150,11 @@ function ial_save_product_inline_edit($post_id, $post)
             update_post_meta($post_id, 'acymailing_list_id', sanitize_text_field($_REQUEST['acymailing_list_id']));
         }
 
-        $valid_roles = array_keys(wp_roles()->get_names());
-        $submitted   = isset($_REQUEST['assign_roles']) && is_array($_REQUEST['assign_roles'])
-            ? array_map('sanitize_key', $_REQUEST['assign_roles'])
+        // Existing roles without back-office capabilities only.
+        $submitted = isset($_REQUEST['assign_roles']) && is_array($_REQUEST['assign_roles'])
+            ? wp_unslash($_REQUEST['assign_roles'])
             : array();
-        $clean_roles = array_values(array_unique(array_intersect($submitted, $valid_roles)));
-        update_post_meta($post_id, 'assign_roles', $clean_roles);
+        update_post_meta($post_id, 'assign_roles', ial_filter_assignable_roles($submitted));
         return;
     }
 

@@ -51,6 +51,10 @@ function ial_handle_batch_serial_creation($post_id)
     if (!current_user_can('edit_post', $post_id))
         return;
 
+    // The batch publishes every serial it creates: shop managers and admins only.
+    if (!current_user_can('manage_woocommerce'))
+        return;
+
     // Check if it is batch
     if (!isset($_POST['add_serials']))
         return;
