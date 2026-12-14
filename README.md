@@ -5,8 +5,8 @@ Manages custom post types (Products, Productions, Serials, Campaigns), a fronten
 | | |
 |---|---|
 | **Slug** | `wp-product-serials` |
-| **Version** | 3.9.0 |
-| **Author** | IDEAA Lab \| Michael Di Desidero |
+| **Version** | 3.9.1 |
+| **Author** | [Martin Andersen](https://martinandersen.es) |
 | **Requires WP** | 5.8+ |
 | **Requires PHP** | 7.4+ |
 | **Text Domain** | `ial-reg` |
@@ -86,6 +86,9 @@ Updates are delivered straight from this GitHub repository through the bundled [
 4. The `Release Plugin ZIP` workflow builds `wp-product-serials-vX.Y.Z.zip` and attaches it to the GitHub Release.
 
 ## Changelog
+
+### 3.9.1
+- Author is now Martin Andersen, linked to https://martinandersen.es.
 
 ### 3.9.0
 - **Security:** the Products, Productions, Serials and Email Campaigns post types no longer inherit the `post` capabilities. Every capability now maps to `manage_woocommerce`, so only administrators and shop managers see or edit them. Before, anyone with `edit_posts` (contributor, author, editor) could create a product that assigns `administrator`, publish serials for it with the batch tool and register one to get the role.

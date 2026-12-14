@@ -2,8 +2,9 @@
 /**
  * Plugin Name:       WP Product Serials
  * Description:       Serial-number registration system for physical products. Manages products, production batches and serials.
- * Version:           3.9.0
- * Author:            IDEAA Lab | Michael Di Desidero
+ * Version:           3.9.1
+ * Author:            Martin Andersen
+ * Author URI:        https://martinandersen.es
  * License:           GPL v2 or later
  * Text Domain:       ial-reg
  * Domain Path:       /languages
@@ -26,7 +27,7 @@ PucFactory::buildUpdateChecker(
 );
 
 define('IAL_REG_PLUGIN_PATH', plugin_dir_path(__FILE__));
-define('IAL_REG_VERSION', '3.9.0');
+define('IAL_REG_VERSION', '3.9.1');
 
 // Main plugin class for IdeaaLab Registrations.
 final class IdeaaLab_Registrations
